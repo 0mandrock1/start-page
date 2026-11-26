@@ -24,7 +24,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   /* ---- brand accents (raw) ---- */
-  --accent-purple: oklch(70% .30 320);
+  --accent-purple: oklch(66.7918754% 0.23360893 4.6448784);
   --accent-cyan: oklch(80% .15 205);
   --accent-lime: oklch(86% .21 150);
   --accent-crimson: oklch(60% .23 13);
