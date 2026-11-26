@@ -74,7 +74,36 @@ setTimeout(() => {
   document.documentElement.dataset.accent = 'crimson';
   document.getElementById('accentName').textContent = 'crimson';
   accent.click();
+  const tiles = document.getElementById('tiles');
+  const initialTiles = [...tiles.children];
+  const widths = initialTiles.map(el => el.getBoundingClientRect().width);
+  const firstRow = initialTiles.filter(el => Math.abs(el.getBoundingClientRect().top - initialTiles[0].getBoundingClientRect().top) < 1).length;
+  const compactLinks = getComputedStyle(tiles).display === 'flex'
+    && new Set(widths.map(Math.round)).size > 1
+    && initialTiles.every(el => el.getBoundingClientRect().height <= 41)
+    && (innerWidth < 900 || firstRow > 3);
+  const edit = document.getElementById('editLinks');
+  edit.click();
+  const editGrid = getComputedStyle(tiles).display === 'grid'
+    && tiles.querySelectorAll('.tile-move').length === initialTiles.length;
+  const longTitle = 'A deliberately long bookmark title for testing two line wrapping';
+  document.getElementById('nl-name').value = longTitle;
+  document.getElementById('nl-url').value = 'https://example.com/';
+  document.getElementById('addLink').requestSubmit();
+  edit.click();
+  const longLink = tiles.lastElementChild;
+  const name = longLink.querySelector('.nm');
+  const lineHeight = parseFloat(getComputedStyle(name).lineHeight);
+  const twoLineLink = name.clientHeight > lineHeight + 1
+    && name.clientHeight <= lineHeight * 2 + 1
+    && longLink.querySelector('a').title === longTitle
+    && longLink.getBoundingClientRect().width <= 224
+    && tiles.scrollWidth <= tiles.clientWidth;
+  edit.click();
+  tiles.lastElementChild.querySelector('.x').click();
+  edit.click();
   const result = {
+    compactLinks, editGrid, twoLineLink, firstRow,
     qFocus, hInactive, fullWidth, radarReplacedTools, radarLabelFits, selected,
     fiveGlitches: variants.includes(selected)
       && new Set(animationNames).size === 5
@@ -113,7 +142,7 @@ try:
         if not match:
             raise RuntimeError(f"Edge exit={run.returncode}; no test result at {width}x{height}")
         data = json.loads(match.group(1))
-        required = ["qFocus", "hInactive", "fullWidth", "radarReplacedTools",
+        required = ["compactLinks", "editGrid", "twoLineLink", "qFocus", "hInactive", "fullWidth", "radarReplacedTools",
                     "radarLabelFits", "accentChanged",
                     "labelChanged", "quickLinkChanged", "clickGlitch",
                     "fiveGlitches", "dateTwoLines", "dateFits", "coloredClock",

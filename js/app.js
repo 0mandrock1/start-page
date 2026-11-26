@@ -164,6 +164,7 @@
       li.style.setProperty('--n', piDigit(i + 7));
       const a = document.createElement('a');
       a.href = l.u;
+      a.title = l.n;
       const left = document.createElement('span');
       left.style.cssText = 'display:flex;align-items:center;min-width:0';
       left.appendChild(favicon(l));
