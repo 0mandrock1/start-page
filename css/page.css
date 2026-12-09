@@ -2,6 +2,19 @@
 
 * { box-sizing: border-box; }
 
+:root {
+  --background: oklch(7% 0.025 14);
+  --card: oklch(10% 0.035 12);
+  --foreground: oklch(98% 0.005 15);
+  --muted-foreground: oklch(82% 0.015 15);
+  --accent-crimson: #860111;
+  --popover: var(--card);
+  --secondary: oklch(14% 0.045 12);
+  --muted: oklch(12% 0.035 12);
+  --border: oklch(25% 0.07 10 / 0.55);
+  --input: oklch(25% 0.07 10 / 0.7);
+}
+
 html {
   -webkit-font-smoothing: antialiased;
   --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
@@ -172,6 +185,7 @@ body {
 .read-split a { flex: 1; color: var(--foreground); }
 .read-split a + a { border-left: 1px dashed var(--page-accent); }
 .kb-flow { grid-column: 1 / -1; background: var(--page-accent); color: var(--primary-foreground); border-radius: var(--radius-control); }
+html[data-accent="crimson"] .kb-flow { color: #fff; }
 .quick-link { padding-inline: 0.3rem; font-size: 0.8125rem; color: var(--foreground); box-shadow: 0 0 0 1px var(--border); border-radius: var(--radius-card); }
 @media (hover: hover) {
   .read-split a:hover, .kb-flow:hover, .quick-link:hover { box-shadow: var(--glow-interaction); }
@@ -410,3 +424,24 @@ kbd { font: inherit; padding: 0 0.3em; border-radius: var(--radius-card); box-sh
   }
   .row, .tile { transform: none; }
 }
+
+/* ---------- підказки пошуку (S) ---------- */
+.row { position: relative; }
+.omni {
+  position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 20;
+  margin: 0; padding: 0.25rem; list-style: none; max-height: 22rem; overflow-y: auto;
+  background: color-mix(in oklch, var(--card) 96%, black);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(0 0 0 / 0.45);
+}
+.omni[hidden] { display: none; }
+.omni li {
+  display: grid; grid-template-columns: 1.5rem minmax(0, auto) minmax(0, 1fr); gap: 0.5rem; align-items: baseline;
+  padding: 0.45rem 0.6rem; cursor: pointer; font-size: 0.9375rem;
+  border-radius: calc(var(--radius-card) - 2px);
+}
+.omni .k { color: var(--page-accent); text-align: center; }
+.omni .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.omni .u { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.8125rem; }
+.omni li[aria-selected="true"] { background: color-mix(in oklch, var(--page-accent) 22%, transparent); }
+@media (hover: hover) { .omni li:hover { background: color-mix(in oklch, var(--page-accent) 14%, transparent); } }

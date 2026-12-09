@@ -27,35 +27,36 @@
   --accent-purple: oklch(66.7918754% 0.23360893 4.6448784);
   --accent-cyan: oklch(80% .15 205);
   --accent-lime: oklch(86% .21 150);
-  --accent-crimson: oklch(60% .23 13);
+  --accent-red: #860111;
+  --accent-crimson: var(--accent-red);
   --accent-shader: var(--accent-purple);
 
   /* ---- role layer (semantic aliases onto the accents) ---- */
   --action: var(--accent-purple);
   --info: var(--accent-cyan);
   --ok: var(--accent-lime);
-  --alive: var(--accent-crimson);
+  --alive: var(--accent-red);
 
   /* ---- surface / text colors (shadcn semantic layer) ---- */
   --background: oklch(11% .105 14);
   --foreground: oklch(96% .035 20);
-  --card: oklch(16.5% .125 12);
+  --card: oklch(19.865% 0.07867 28.455);
   --card-foreground: var(--foreground);
-  --popover: oklch(16.5% .125 12);
+  --popover: oklch(35.346% 0.14449 27.996);
   --popover-foreground: var(--foreground);
   --primary: var(--accent-shader);
   --primary-foreground: oklch(10% .04 356);
-  --secondary: oklch(23.5% .14 12);
+  --secondary: oklch(18.33% 0.07341 17.455);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(20% .13 12);
+  --muted: oklch(19.415% 0.07967 29.223);
   --muted-foreground: oklch(70% .095 16);
   --accent: var(--accent-shader);
   --accent-foreground: oklch(10% .04 356);
   --destructive: oklch(70% .18 38);
 
   /* ---- borders / outlines / focus ring ---- */
-  --border: oklch(33% .16 10 / .55);
-  --input: oklch(33% .16 10 / .7);
+  --border: oklch(17.641% 0.07239 29.223 / 0.712);
+  --input: oklch(38.449% 0.14674 27.734 / 0.74);
   --ring: var(--accent-shader);
 
   /* ---- glow / shadow system (one hue, three strengths) ---- */

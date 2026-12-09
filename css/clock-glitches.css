@@ -68,6 +68,25 @@
     animation: clock-static-b 1200ms steps(1, end) 1 both;
   }
 }
+
+html[data-accent="crimson"] { --clock-accent: #ff0000; }
+html[data-accent="crimson"] .clock .hm {
+  color: var(--clock-accent);
+  text-shadow:
+    0 0 5px color-mix(in srgb, var(--clock-accent) 86%, transparent),
+    0 0 18px color-mix(in srgb, var(--clock-accent) 62%, transparent),
+    0 0 34px color-mix(in srgb, var(--clock-accent) 38%, transparent);
+}
+html[data-accent="crimson"] .clock .sec {
+  color: var(--clock-accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--clock-accent) 70%, transparent);
+}
+html[data-accent="crimson"] .hm::before,
+html[data-accent="crimson"] .hm::after {
+  color: var(--clock-accent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--clock-accent) 80%, transparent);
+}
+
 @keyframes clock-prism-left {
   0% { opacity: .9; transform: translate(-9px, 1px); }
   15% { opacity: .65; transform: translate(12px, -2px); }

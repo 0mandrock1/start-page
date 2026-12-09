@@ -20,6 +20,14 @@ setTimeout(() => {
     label: getComputedStyle(label).borderLeftColor,
     quickLink: getComputedStyle(quickLink).borderBottomColor,
   };
+  const crimsonToken = getComputedStyle(document.documentElement)
+    .getPropertyValue('--accent-crimson').trim();
+  const kbFlowWhiteForCrimson = getComputedStyle(document.querySelector('.kb-flow')).color
+    === 'rgb(255, 255, 255)';
+  document.documentElement.dataset.accent = 'cyan';
+  const kbFlowNotWhiteForOtherAccents = getComputedStyle(document.querySelector('.kb-flow')).color
+    !== 'rgb(255, 255, 255)';
+  document.documentElement.dataset.accent = 'crimson';
   document.activeElement.blur();
   document.body.dispatchEvent(new KeyboardEvent('keydown', {
     key: 'й', code: 'KeyQ', bubbles: true
@@ -51,6 +59,12 @@ setTimeout(() => {
   const animationNames = variants.map(name => {
     clock.dataset.clockGlitch = name;
     return getComputedStyle(clock, '::before').animationName;
+  });
+  const clockColor = getComputedStyle(clock).color;
+  const redClockGlitches = variants.every(name => {
+    clock.dataset.clockGlitch = name;
+    return getComputedStyle(clock, '::before').color === clockColor
+      && getComputedStyle(clock, '::after').color === clockColor;
   });
   clock.dataset.clockGlitch = selected;
   const weekday = document.getElementById('dateWeekday');
@@ -108,7 +122,10 @@ setTimeout(() => {
     fiveGlitches: variants.includes(selected)
       && new Set(animationNames).size === 5
       && animationNames.every(name => name !== 'none'),
+    redClockGlitches,
     dateTwoLines, dateFits, coloredClock, timeWarpWorks, cycleWorks, jackpotWorks,
+    crimsonToken: crimsonToken === '#860111', kbFlowWhiteForCrimson,
+    kbFlowNotWhiteForOtherAccents,
     accentChanged: document.documentElement.dataset.accent === 'purple',
     labelChanged: getComputedStyle(label).borderLeftColor !== initial.label,
     quickLinkChanged: getComputedStyle(quickLink).borderBottomColor !== initial.quickLink,
@@ -144,9 +161,11 @@ try:
         data = json.loads(match.group(1))
         required = ["compactLinks", "editGrid", "twoLineLink", "qFocus", "hInactive", "fullWidth", "radarReplacedTools",
                     "radarLabelFits", "accentChanged",
+                    "crimsonToken", "kbFlowWhiteForCrimson",
+                    "kbFlowNotWhiteForOtherAccents",
                     "labelChanged", "quickLinkChanged", "clickGlitch",
                     "fiveGlitches", "dateTwoLines", "dateFits", "coloredClock",
-                    "timeWarpWorks", "cycleWorks", "jackpotWorks"]
+                    "timeWarpWorks", "cycleWorks", "jackpotWorks", "redClockGlitches"]
         if height == 1080:
             required.append("fits1080")
         print(f"{width}x{height}: {data}", flush=True)
