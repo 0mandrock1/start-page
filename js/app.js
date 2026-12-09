@@ -5,12 +5,14 @@
   const piDigit = (i) => +PI[i % PI.length];
   const $ = (id) => document.getElementById(id);
 
-  // ---------- сховище: chrome.storage.local, запасний варіант — localStorage ----------
+  const api = globalThis.startPageBrowser;
+
+  // ---------- сховище розширення, запасний варіант — localStorage ----------
   const store = {
     async get(key, fallback) {
       try {
-        if (globalThis.chrome && chrome.storage && chrome.storage.local) {
-          const r = await chrome.storage.local.get(key);
+        if (api.storage) {
+          const r = await api.storage.get(key);
           return r[key] === undefined ? fallback : r[key];
         }
       } catch {}
@@ -21,8 +23,8 @@
     },
     async set(key, value) {
       try {
-        if (globalThis.chrome && chrome.storage && chrome.storage.local) {
-          await chrome.storage.local.set({ [key]: value });
+        if (api.storage) {
+          await api.storage.set({ [key]: value });
           return;
         }
       } catch {}
@@ -145,13 +147,11 @@
       s.textContent = (l.n || '?').trim().charAt(0);
       return s;
     };
-    if (!(globalThis.chrome && chrome.runtime && chrome.runtime.getURL)) return letter();
+    const src = api.faviconUrl(l.u);
+    if (!src) return letter();
     const img = document.createElement('img');
     img.className = 'fav'; img.alt = ''; img.width = 20; img.height = 20;
-    const u = new URL(chrome.runtime.getURL('/_favicon/'));
-    u.searchParams.set('pageUrl', l.u);
-    u.searchParams.set('size', '32');
-    img.src = u.toString();
+    img.src = src;
     img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
     return img;
   }
@@ -257,26 +257,22 @@
   });
 
   // ---------- часто відвідувані ----------
-  try {
-    if (globalThis.chrome && chrome.topSites) {
-      chrome.topSites.get((sites) => {
-        const list = (sites || []).slice(0, 8);
-        if (!list.length) return;
-        const ul = $('top');
-        list.forEach((s) => {
-          const li = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = s.url;
-          let host = s.title || s.url;
-          try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch {}
-          a.textContent = host;
-          li.appendChild(a);
-          ul.appendChild(li);
-        });
-        ul.hidden = false;
-      });
-    }
-  } catch {}
+  api.topSites().then((sites) => {
+    const list = (sites || []).slice(0, 8);
+    if (!list.length) return;
+    const ul = $('top');
+    list.forEach((s) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = s.url;
+      let host = s.title || s.url;
+      try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch {}
+      a.textContent = host;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    ul.hidden = false;
+  }).catch(() => {});
 
   // ---------- задачі ----------
   let tasks = [];

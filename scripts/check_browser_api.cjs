@@ -1,0 +1,50 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '../js/browser-api.js'), 'utf8');
+const focus = fs.readFileSync(path.join(__dirname, '../js/newtab-focus.js'), 'utf8');
+const setup = globals => {
+  const ctx = vm.createContext({URL, ...globals});
+  vm.runInContext(source, ctx);
+  return ctx;
+};
+test('Firefox uses Promise APIs, does not expose Chromium favicon or reload', async () => {
+  const storage = {get: async key => ({[key]: 42}), set: async () => {}};
+  const sites = [{url:'https://example.com'}];
+  let limit;
+  const ctx = setup({browser:{storage:{local:storage},topSites:{get:async options => {limit=options.limit; return sites;}}}, chrome:{},location:{search:'',replace:()=>assert.fail('Firefox must not reload')}});
+  const api = ctx.startPageBrowser;
+  assert.equal(api.isFirefox,true);
+  assert.equal((await api.storage.get('x')).x,42);
+  assert.equal(await api.topSites(),sites);
+  assert.equal(limit,8);
+  assert.equal(api.faviconUrl('https://example.com'),null);
+  vm.runInContext(focus,ctx);
+});
+test('Chromium preserves storage, callback top sites, cached favicon and focus', async () => {
+  const sites = [{url:'https://example.com'}];
+  const storage = {};
+  let target;
+  const ctx = setup({chrome:{storage:{local:storage},topSites:{get:cb=>cb(sites)},runtime:{getURL:p=>'chrome-extension://abc'+p}},location:{search:'',pathname:'/newtab.html',replace:p=>target=p}});
+  const api=ctx.startPageBrowser;
+  assert.equal(api.isFirefox,false);
+  assert.equal(api.storage,storage);
+  assert.equal(await api.topSites(),sites);
+  const u=new URL(api.faviconUrl(sites[0].url));
+  assert.equal(u.protocol,'chrome-extension:');
+  assert.equal(u.searchParams.get('pageUrl'),sites[0].url);
+  assert.throws(()=>vm.runInContext(focus,ctx),/Reloading new tab/);
+  assert.equal(target,'/newtab.html?focus=page');
+  ctx.location.search='?focus=page';
+  vm.runInContext(focus,ctx);
+});
+test('Denied permissions and non-extension preview degrade gracefully', async () => {
+  const chrome={runtime:{lastError:{message:'denied'}},topSites:{get:cb=>cb([])}};
+  await assert.rejects(setup({chrome}).startPageBrowser.topSites(),/denied/);
+  const api=setup({}).startPageBrowser;
+  assert.equal(api.storage,undefined);
+  assert.equal((await api.topSites()).length,0);
+  assert.equal(api.faviconUrl('https://example.com'),null);
+});

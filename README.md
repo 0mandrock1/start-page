@@ -2,7 +2,7 @@
 
 # `mandrock0 // start`
 
-**Мінімалістична стартова сторінка для Microsoft Edge (і будь-якого Chromium).**
+**Мінімалістична стартова сторінка для Firefox, Microsoft Edge та Chrome.**
 Компактний годинник, швидкі запити в AI-чати, пошук, лінки, задачі й нотатка — і нічого зайвого.
 
 ![Edge](https://img.shields.io/badge/Edge-Manifest_V3-b8123f?style=flat-square)
@@ -105,17 +105,30 @@ Edge може попросити підтвердити, що розширенн
 
 ## Приватність
 
-- Працює повністю офлайн: жодних запитів до мережі, жодної аналітики й жодних віддалених скриптів чи шрифтів.
+- Основний функціонал працює офлайн; сторінка намагається завантажити актуальні CSS-токени з files.mandrock.me, локальна копія є fallback. Віддалених скриптів чи аналітики немає.
 - Задачі, нотатка й свої лінки лежать у `chrome.storage.local` на твоєму пристрої.
 - Дозволи: `storage` (збереження налаштувань), `topSites` (рядок «часто відвідувані») і `favicon` (іконки сайтів беруться з локального кешу браузера, а не з інтернету).
 - Запит стає частиною адреси відповідного сервісу лише після того, як ти натиснув Enter.
 
+## Встановлення у Firefox
+
+Збери Firefox-пакет командою `python scripts/build.py --browser firefox`.
+У `about:debugging#/runtime/this-firefox` натисни **Load Temporary Add-on**
+і вибери файл `dist/mandrock0-start-<версія>-firefox.xpi`.
+Тимчасове розширення зникає після перезапуску Firefox. Для постійного
+встановлення у звичайному Firefox потрібен підпис Mozilla; цей пакет не підписаний.
+
+У Firefox favicon з кешу Chromium недоступні, тому лінки показують літери.
+Швидкі лінки, задачі та нотатки зберігаються у локальному сховищі розширення.
+
 ## Збірка з вихідників
 
-Build-кроку немає: це чистий HTML/CSS/JS. Для пакування в zip:
+Спільний HTML/CSS/JS, а manifest генерується для цільового браузера:
 
 ```bash
-python scripts/build.py      # → dist/mandrock0-start-<версія>.zip
+python scripts/build.py                   # Chromium .zip + Firefox .xpi
+python scripts/build.py --browser chrome  # тільки Chromium
+python scripts/build.py --browser firefox # тільки Firefox (unsigned)
 python scripts/make-icons.py # перегенерувати іконки
 ```
 
@@ -128,11 +141,12 @@ css/tokens.css    токени mandrock0 (вендорена копія)
 css/accents.css   акценти mandrock0 (вендорена копія)
 css/page.css      стилі сторінки
 js/mandrock0-ambient.js  ambient-шар mandrock0 (вендорена копія)
-js/app.js         логіка
+js/app.js         спільна логіка
+js/browser-api.js адаптер WebExtensions
 icons/brands/     логотипи сервісів (Simple Icons, CC0)
 ```
 
-Токени, акценти й ambient скопійовано з `files.mandrock.me` і `tools.mandrock.me`, а не підключено за URL. Manifest V3 забороняє віддалений код, а ще так сторінка працює без інтернету.
+Локальні токени, акценти й ambient скопійовано з `files.mandrock.me` і `tools.mandrock.me`; актуальні CSS-токени додатково підключено за URL. Manifest V3 забороняє віддалений код, а ще так сторінка працює без інтернету.
 
 ## Подяки
 
